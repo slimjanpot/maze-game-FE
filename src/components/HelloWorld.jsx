@@ -1,4 +1,5 @@
 import {useState} from "react";
+import Character from "./Character.jsx";
 
 function HelloWorld({personName}){
 
@@ -9,10 +10,14 @@ function HelloWorld({personName}){
     }
 
     return (
-        <>
+        <div>
             <p>Hello { personName}!</p>
             <button type="button" onClick={incrementCounter}>Current counter: {counter}</button>
-        </>
+            <div>
+                <Character />
+            </div>
+        </div>
+
     )
 }
 export default HelloWorld
