@@ -7,6 +7,12 @@ function getProfile() {
         .then(response => response.data)
 }
 
+function sendRegister(userData){
+    return axios.post(`${hostname}/user`, userData)
+        .then(response => response.data)
+}
+
 export default {
     getProfile,
+    sendRegister,
 }

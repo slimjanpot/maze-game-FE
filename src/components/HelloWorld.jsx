@@ -1,5 +1,6 @@
 import {useState} from "react";
 import Character from "./Character.jsx";
+import styles from "./Character.module.css";
 
 function HelloWorld({personName}){
 
@@ -11,9 +12,11 @@ function HelloWorld({personName}){
 
     return (
         <div>
-            <p>Hello { personName}!</p>
-            <button type="button" onClick={incrementCounter}>Current counter: {counter}</button>
             <div>
+                <p>Hello { personName}!</p>
+                <button type="button" onClick={incrementCounter}>Current counter: {counter}</button>
+            </div>
+            <div id="pane" className={styles.pane}>
                 <Character />
             </div>
         </div>

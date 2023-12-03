@@ -1,4 +1,8 @@
+import './Login.css';
 import React, { useState } from 'react';
+import {Link, NavLink, Route} from "react-router-dom";
+import Register from "./Register.jsx";
+import styles from "../components/NavBar.module.css";
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -13,9 +17,7 @@ function Login() {
     };
 
     const handleLogin = () => {
-        // Implement authentication logic here (e.g., call an API)
     };
-
     return (
         <div>
             <h2>Login</h2>
@@ -31,6 +33,9 @@ function Login() {
                 <button type="button" onClick={handleLogin}>
                     Login
                 </button>
+                <p>
+                    Don't have an account? <Link to="/register">Register here</Link>.
+                </p>
             </form>
         </div>
     );
