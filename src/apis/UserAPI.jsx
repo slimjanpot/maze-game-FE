@@ -1,8 +1,8 @@
 import axios from "axios";
 import TokenManager from "./TokenManager";
 
-const StudentAPI = {
-    getStudent: (studentId) => axios.get(`http://localhost:8080/students/${studentId}`,
+const UserAPI = {
+    getUser: (userId) => axios.get(`http://localhost:8080/user/${userId}`,
         {
             headers: { Authorization: `Bearer ${TokenManager.getAccessToken()}` }
         })
@@ -10,4 +10,4 @@ const StudentAPI = {
 
 }
 
-export default StudentAPI;
+export default UserAPI;

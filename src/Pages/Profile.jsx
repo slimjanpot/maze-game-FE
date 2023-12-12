@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import ProfileService from "../Services/ProfileService.js";
 
-function Profile() {
+function Profile({userDetails}) {
     // Replace these with actual user data
     const [user, setUser] = useState({
         name: '',
@@ -13,6 +13,11 @@ function Profile() {
     });
 
     useEffect(() => {
+        setUser(userDetails);
+    }, [userDetails]);
+
+/*
+    useEffect(() => {
         ProfileService.getProfile()
             .then((data) => {
                 setUser(data);
@@ -20,7 +25,7 @@ function Profile() {
             .catch((error) => {
                 console.error('Error fetching user profile:', error);
             });
-    }, []);
+    }, []);*/
 
 
     return (

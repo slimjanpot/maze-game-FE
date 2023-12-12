@@ -1,38 +1,37 @@
 import './Login.css';
 import React, { useState } from 'react';
-import {Link, NavLink, Route} from "react-router-dom";
-import Register from "./Register.jsx";
-import styles from "../components/NavBar.module.css";
+import { Link } from 'react-router-dom';
 
-function Login() {
-    const [email, setEmail] = useState('');
+function Login(props) {
+    const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
     const handleEmailChange = (e) => {
-        setEmail(e.target.value);
+        setUsername(e.target.value);
     };
 
     const handlePasswordChange = (e) => {
         setPassword(e.target.value);
     };
 
-    const handleLogin = () => {
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        props.onLogin(username, password);
     };
+
     return (
         <div>
             <h2>Login</h2>
-            <form>
+            <form onSubmit={handleSubmit}>
                 <div>
-                    <label>Email:</label>
-                    <input type="email" value={email} onChange={handleEmailChange} />
+                    <label>Username:</label>
+                    <input type="username" value={username} onChange={handleEmailChange} />
                 </div>
                 <div>
                     <label>Password:</label>
                     <input type="password" value={password} onChange={handlePasswordChange} />
                 </div>
-                <button type="button" onClick={handleLogin}>
-                    Login
-                </button>
+                <button type="submit">Login</button>
                 <p>
                     Don't have an account? <Link to="/register">Register here</Link>.
                 </p>

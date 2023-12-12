@@ -1,4 +1,4 @@
-import jwt_decode from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 
 const userData = {
     accessToken: undefined,
@@ -15,8 +15,9 @@ const TokenManager = {
     },
     setAccessToken: (token) => {
         userData.accessToken = token;
-        const claims = jwt_decode(token);
+        const claims = jwtDecode(token);
         userData.claims = claims;
+        console.error(claims);
         return claims;
     },
     clear: () => {

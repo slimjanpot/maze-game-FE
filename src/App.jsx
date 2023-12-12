@@ -8,13 +8,49 @@ import Stats from "./Pages/Stats.jsx";
 import GameSettings from "./Pages/GameSettings.jsx";
 import TermsofService from "./Pages/TermsofService.jsx";
 import Register from "./Pages/Register.jsx";
-import BullShit from "./Pages/BullShit.jsx";
+import UserDetails from './components/UserDetails.jsx';
+import AuthAPI from "./apis/AuthAPI.jsx";
+import UserAPI from "./apis/UserAPI.jsx";
+import TokenManager from './apis/TokenManager';
+import React, { useState, useEffect } from 'react';
 
 function App() {
+    const [claims, setClaims] = useState(TokenManager.getClaims());
+    const [userDetails, setUserDetails] = useState({
+        name: '',
+        username: "",
+        email: '',
+        age: 30,
+        location: '',
+        bio: 'A passionate developer who loves coding and learning new technologies.',
+    });
+    const handleLogin = (username, password) => {
+        AuthAPI.login(username, password)
+            .catch(() => alert("Login failed!"))
+            .then(claims => setClaims(claims))
+            .then(getUserDetails)
+            .catch(error => console.error(error));
+    };
+
+    const getUserDetails = () => {
+        const claims = TokenManager.getClaims();
+        if (claims?.roles?.includes('NORMAL') && claims?.userId) {
+            UserAPI.getUser(claims.userId)
+                .then(user => setUserDetails(user))
+                .catch(error => console.error(error + "wuut"));
+        }else{
+            console.error("nowork");
+        }
+    };
+
+    useEffect(() => {
+        getUserDetails();
+    }, [claims]);
+
     const navigations = [
-        { path: "/", label: "Login", component: <Login/> },
+        { path: "/", label: "Login", component: <Login onLogin={handleLogin}/> },
         { path: "/hello-world", label: "Hello world", component: <HelloWorld/> },
-        { path: "/profile", label: "Profile", component: <Profile/>,
+        { path: "/profile", label: "Profile", component: <Profile userDetails={userDetails}/>,
             dropdown: true,
             dropdownLinks: [
                 {
@@ -41,6 +77,11 @@ function App() {
                     path: "/Register",
                     label: "",
                     component: <Register/>
+                },
+                {
+                    path: "/UserDetails",
+                    label: "",
+                    component: <UserDetails/>
                 },
             ],
         }

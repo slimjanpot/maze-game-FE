@@ -2,8 +2,8 @@ import axios from "axios";
 
 const hostname = 'http://localhost:8080'
 
-function getProfile() {
-    return axios.get(`${hostname}/user/1`)
+function getProfile(userId) {
+    return axios.get(`${hostname}/user/${userId}`)
         .then(response => response.data)
 }
 
