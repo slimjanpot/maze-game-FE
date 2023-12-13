@@ -1,7 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import ProfileService from "../Services/ProfileService.js";
+import TokenManager from "../apis/TokenManager.jsx";
+import UserAPI from "../apis/UserAPI.jsx";
 
-function Profile({userDetails}) {
+function Profile({}) {
     // Replace these with actual user data
     const [user, setUser] = useState({
         name: '',
@@ -13,8 +15,16 @@ function Profile({userDetails}) {
     });
 
     useEffect(() => {
-        setUser(userDetails);
-    }, [userDetails]);
+        const claims = TokenManager.getClaims();
+        console.log(claims);
+        if ((claims?.roles?.includes('NORMAL')||claims?.roles?.includes('ADMIN')) && claims?.userId) {
+            UserAPI.getUser(claims.userId)
+                .then(user => setUser(user))
+                .catch(error => console.error(error + "wuut"));
+        }else{
+            console.error("nowork");
+        }
+    }, []);
 
 /*
     useEffect(() => {

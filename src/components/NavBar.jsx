@@ -1,12 +1,14 @@
-import React, {useState} from "react"
+import React, {useEffect, useState} from "react"
 import styles from './NavBar.module.css'
 import {NavLink} from "react-router-dom";
+import tokenManager from "../apis/TokenManager.jsx";
+import TokenManager from "../apis/TokenManager.jsx";
 
 function NavBar({navigations}) {
 
     const [hoveredItem, setHoveredItem] = useState(null);
-
-
+    const [isLoggedIn, setIsloggedIn] = useState(false);
+    const [filteredNavigations, setFilteredNavigations] = useState([]);
     const handleMouseEnter = (navi) => {
         setHoveredItem(navi.path);
     };
@@ -15,41 +17,41 @@ function NavBar({navigations}) {
         setHoveredItem(null);
     };
 
-    return (/*
-        <nav className={styles.navBar}>
-            <ul className={"nav-links"}>
-                {navigations.map((navi) => (
-                    <li
-                        key={navi.path}
-                        onMouseEnter={() => handleMouseEnter(navi)}
-                        onMouseLeave={handleMouseLeave}
-                    >
-                        {navi.dropdown ? (
-                            <div id={"something"}>
-                                <a>{navi.label}</a>
-                                {hoveredItem === navi.path && (
+    useEffect(() => {
+        const userToken = tokenManager.getAccessToken();
+        if (userToken && tokenManager.getClaims().roles.includes("NORMAL"))
+        {
+            setIsloggedIn(true)
+            console.log("logged in");
+            setFilteredNavigations(navigations.filter(
+                (nav) =>
+                nav.label !== "Login" &&
+                nav.label !== "Remove User (Admin Only)"
+            ));
 
-                                    <ul className="dropdown-content">
+        }else if(userToken && tokenManager.getClaims().roles.includes("ADMIN")){
+            setIsloggedIn(true)
+            console.log("logged in");
+            setFilteredNavigations(navigations.filter(
+                (nav) =>
+                    nav.label !== "Login"
+            ));
+        }
+        else
+        {
+            setIsloggedIn(false)
+            console.log("not logged in");
+            setFilteredNavigations(navigations.filter(
+                (nav) => nav.label === "Login"
+            ));
+        }
+    }, [navigations, isLoggedIn]);
 
-                                        {navi.dropdownLinks.map((link) => (
-                                            <li key={link.path}>
-                                                <NavLink to={link.path} className={"drop__link"}>{link.label}</NavLink>
-                                            </li>
-                                        ))}
 
-                                    </ul>
-                                )}
-                            </div>
-                        ) : (
-                            <NavLink to={navi.path}>{navi.label}</NavLink>
-                        )}
-                    </li>
-                ))}
-            </ul>
-        </nav>*/
+    return (
     <nav className={styles.navBar}>
         <ul className={styles.nav_links}>
-            {navigations.map((navi) => (
+            {filteredNavigations.map((navi) => (
                 <li key={navi.path} className={styles.nav_link}>
                     <NavLink to={navi.path}>{navi.label}</NavLink>
                     {navi.dropdown && (

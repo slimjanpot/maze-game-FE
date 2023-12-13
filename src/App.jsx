@@ -1,5 +1,5 @@
 import './App.css';
-import { Route, Routes, BrowserRouter as Router } from "react-router-dom";
+import {Route, Routes, BrowserRouter as Router, redirect, useNavigate} from "react-router-dom";
 import HelloWorld from './components/HelloWorld.jsx';
 import NavBar from './components/NavBar';
 import Login from "./Pages/Login.jsx";
@@ -13,44 +13,38 @@ import AuthAPI from "./apis/AuthAPI.jsx";
 import UserAPI from "./apis/UserAPI.jsx";
 import TokenManager from './apis/TokenManager';
 import React, { useState, useEffect } from 'react';
+import tokenManager from "./apis/TokenManager";
+import LogOut from "./components/LogOut.jsx";
+import RemoveUser from "./Pages/RemoveUser.jsx";
+
 
 function App() {
     const [claims, setClaims] = useState(TokenManager.getClaims());
-    const [userDetails, setUserDetails] = useState({
-        name: '',
-        username: "",
-        email: '',
-        age: 30,
-        location: '',
-        bio: 'A passionate developer who loves coding and learning new technologies.',
-    });
     const handleLogin = (username, password) => {
-        AuthAPI.login(username, password)
+        return AuthAPI.login(username, password)
             .catch(() => alert("Login failed!"))
             .then(claims => setClaims(claims))
-            .then(getUserDetails)
             .catch(error => console.error(error));
     };
-
-    const getUserDetails = () => {
-        const claims = TokenManager.getClaims();
-        if (claims?.roles?.includes('NORMAL') && claims?.userId) {
-            UserAPI.getUser(claims.userId)
-                .then(user => setUserDetails(user))
-                .catch(error => console.error(error + "wuut"));
-        }else{
-            console.error("nowork");
-        }
+    const handleLogout = () => {
+        TokenManager.clear();
+        setClaims(null);
+        return <Login/>;
+    }
+    const handleLogoutRoute = () => {
+        handleLogout();
+        return null; // or redirect to another page if needed
     };
-
-    useEffect(() => {
-        getUserDetails();
-    }, [claims]);
 
     const navigations = [
         { path: "/", label: "Login", component: <Login onLogin={handleLogin}/> },
-        { path: "/hello-world", label: "Hello world", component: <HelloWorld/> },
-        { path: "/profile", label: "Profile", component: <Profile userDetails={userDetails}/>,
+        { path: "/hello-world",
+            label: "Hello world",
+            component:
+                <HelloWorld
+                    /*personName={userDetails.name}*/
+                    isLoggedIn={claims?.roles?.includes('NORMAL') && claims?.userId}/> },
+        { path: "/profile", label: "Profile", component: <Profile/>,
             dropdown: true,
             dropdownLinks: [
                 {
@@ -84,7 +78,16 @@ function App() {
                     component: <UserDetails/>
                 },
             ],
-        }
+        },
+        { path: "/LogOut", label: "Logout", component: <LogOut onLogout={handleLogout}/> },
+        {
+            path: "/remove-user",
+            label: "Remove User (Admin Only)",
+            component: (
+                <RemoveUser />
+            ),
+            adminOnly: true,
+        },
     ]
     return (
         <div className="App">
@@ -106,6 +109,7 @@ function App() {
                             ))
                         )}
                 </Routes>
+
             </Router>
         </div>
     );

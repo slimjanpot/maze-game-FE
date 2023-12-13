@@ -1,7 +1,7 @@
 .pane {
     position: relative;
-    width: 650px;
-    height: 650px;
+    width: 700px;
+    height: 700px;
     border: 2px solid red;
     background-color: orange;
 }

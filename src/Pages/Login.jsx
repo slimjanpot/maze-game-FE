@@ -1,11 +1,11 @@
 import './Login.css';
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 
 function Login(props) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-
+    const navigate = useNavigate();
     const handleEmailChange = (e) => {
         setUsername(e.target.value);
     };
@@ -16,8 +16,10 @@ function Login(props) {
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        props.onLogin(username, password);
+        props.onLogin(username, password).then(() => navigate('/profile'));
     };
+
+
 
     return (
         <div>
