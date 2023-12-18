@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import profileService from "../Services/ProfileService.js";
-import {Link, redirect} from "react-router-dom";
+import {Link, redirect, useNavigate} from "react-router-dom";
 import Login from "./Login.jsx";
 function Register() {
     const [formData, setFormData] = useState({
@@ -14,7 +14,7 @@ function Register() {
     });
     const [errorLoadingTodoItems, setErrorLoadingTodoItems] = useState(false)
     const [registrationSuccess, setRegistrationSuccess] = useState(false);
-
+    const navigate = useNavigate();
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData({ ...formData, [name]: value });
@@ -44,7 +44,7 @@ function Register() {
     }, [registrationSuccess]);
 
     if (registrationSuccess) {
-        return <Login />;
+        navigate('/Login');
     }
 
     return (

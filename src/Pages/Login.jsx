@@ -16,7 +16,7 @@ function Login(props) {
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        props.onLogin(username, password).then(() => navigate('/profile'));
+        props.onLogin(username, password).then(() => navigate('/profile'))
     };
 
     return (

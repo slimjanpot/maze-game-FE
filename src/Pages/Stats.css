@@ -1,0 +1,31 @@
+/* Stats.css */
+
+.stats-container {
+    display: flex;
+    border: 1px solid white; /* Add a white border around the container */
+    margin: 10px; /* Add margin to separate the boxes by 10px */
+}
+
+.stats-bar {
+    background-color: #333;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+}
+
+/* Optional: Add some styling to the select dropdown */
+.stats-bar select {
+    background-color: #555;
+    color: white;
+    padding: 5px;
+    border: none;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Style for the content inside each box */
+.stats-content {
+    padding: 10px;
+    color: white;
+}
+

@@ -16,6 +16,7 @@ import React, { useState, useEffect } from 'react';
 import tokenManager from "./apis/TokenManager";
 import LogOut from "./components/LogOut.jsx";
 import RemoveUser from "./Pages/RemoveUser.jsx";
+import Map2 from "./components/Map2.jsx";
 
 
 function App() {
@@ -39,11 +40,15 @@ function App() {
     const navigations = [
         { path: "/", label: "Login", component: <Login onLogin={handleLogin}/> },
         { path: "/hello-world",
-            label: "Hello world",
+            label: "Map 1",
             component:
                 <HelloWorld
                     /*personName={userDetails.name}*/
                     isLoggedIn={claims?.roles?.includes('NORMAL') && claims?.userId}/> },
+        { path: "/Map2",
+            label: "Map 2",
+            component:
+                <Map2/> },
         { path: "/profile", label: "Profile", component: <Profile/>,
             dropdown: true,
             dropdownLinks: [
@@ -51,11 +56,6 @@ function App() {
                     path: "/stats",
                     label: "Stats",
                     component: <Stats/>
-                },
-                {
-                    path: "/profile",
-                    label: "real profile",
-                    component: <Profile/>,
                 },
                 {
                     path: "/settings",
@@ -115,9 +115,3 @@ function App() {
     );
 }
 export default App;
-
-/*
-{navigations.map((navi, index) => (
-                        <Route key={index} path={navi.path} element={navi.component} />
-                    ))}
- */

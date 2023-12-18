@@ -3,6 +3,7 @@ import ProfileService from "../Services/ProfileService.js";
 
 const RemoveUser = () => {
     const [users, setUsers] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
         ProfileService.getUsers()
@@ -18,17 +19,32 @@ const RemoveUser = () => {
             .catch((error) => console.error('Error deleting user:', error));
     };
 
+    const handleSearch = (e) => {
+        setSearchTerm(e.target.value);
+    };
+
+    const filteredUsers = users.filter((user) =>
+        user.username.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <div>
             <h2>User Management (Admin Only)</h2>
+            <label htmlFor="search">Search: </label>
+            <input
+                type="text"
+                id="search"
+                placeholder="Enter username"
+                value={searchTerm}
+                onChange={handleSearch}
+            />
             <ul>
-                {users.map((user) => (
+                {filteredUsers.map((user) => (
                     <li key={user.id}>
                         {user.username}{' '}
                         <button onClick={() => handleDeleteUser(user.id)}>Delete</button>
                     </li>
-                )
-                )}
+                ))}
             </ul>
         </div>
     );

@@ -4,7 +4,6 @@ import TokenManager from "../apis/TokenManager.jsx";
 import UserAPI from "../apis/UserAPI.jsx";
 
 function Profile({}) {
-    // Replace these with actual user data
     const [user, setUser] = useState({
         name: '',
         username: "",
