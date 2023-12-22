@@ -17,38 +17,89 @@ import tokenManager from "./apis/TokenManager";
 import LogOut from "./components/LogOut.jsx";
 import RemoveUser from "./Pages/RemoveUser.jsx";
 import Map2 from "./components/Map2.jsx";
+import { Client } from '@stomp/stompjs';
+import { v4 as uuidv4 } from 'uuid';
+import MessageBoard from "./Pages/MessageBoard.jsx";
 
 
 function App() {
     const [claims, setClaims] = useState(TokenManager.getClaims());
+    const [stompClient, setStompClient] = useState(null);
+    const [username, setUsername] = useState();
+    const [messagesReceived, setMessagesReceived] = useState([]);
+
     const handleLogin = (username, password) => {
         return AuthAPI.login(username, password)
             .catch(() => alert("Login failed!"))
             .then(claims => setClaims(claims))
-            .catch(error => console.error(error));
+            .catch(error => console.error(error))
     };
     const handleLogout = () => {
         TokenManager.clear();
         setClaims(null);
         return <Login/>;
     }
-    const handleLogoutRoute = () => {
-        handleLogout();
-        return null; // or redirect to another page if needed
+    const setupStompClient = (username) => {
+        const newStompClient = new Client({
+            brokerURL: 'ws://localhost:8080/ws',
+            reconnectDelay: 5000,
+            heartbeatIncoming: 4000,
+            heartbeatOutgoing: 4000
+        });
+
+        newStompClient.onConnect = () => {
+            newStompClient.subscribe('/topic/publicmessages',(data) => {
+                onMessageReceived(data);
+            });
+
+            newStompClient.subscribe(`/user/${username}/queue/inboxmessages`, (data) => {
+                onMessageReceived(data);
+            });
+
+            setStompClient(newStompClient);
+        };
+
+        newStompClient.activate();
+
     };
 
+    // send the data using Stomp
+    const sendMessage = (newMessage) => {
+      if(stompClient){
+          const payload = { 'id': uuidv4(), 'from': username, 'text': newMessage.text };
+          stompClient.publish({ 'destination': '/topic/publicmessages', body: JSON.stringify(payload) });
+      }
+      else{
+          console.log("Stomp client isnt ready")
+      }
+
+    };
+
+    // display the received data
+    const onMessageReceived = (data) => {
+        const message = JSON.parse(data.body);
+        setMessagesReceived(messagesReceived => [...messagesReceived, message]);
+    };
+
+    const onUsernameInformed = (username) => {
+        setUsername(username);
+        setupStompClient(username);
+    }
+
     const navigations = [
-        { path: "/", label: "Login", component: <Login onLogin={handleLogin}/> },
+        { path: "/", label: "Login", component: <Login onLogin={handleLogin} onUsernameInformed={onUsernameInformed}/> },
         { path: "/hello-world",
             label: "Map 1",
             component:
-                <HelloWorld
-                    /*personName={userDetails.name}*/
-                    isLoggedIn={claims?.roles?.includes('NORMAL') && claims?.userId}/> },
+                <HelloWorld onMessageSend={sendMessage}/> },
         { path: "/Map2",
             label: "Map 2",
             component:
-                <Map2/> },
+                <Map2 onMessageSend={sendMessage}/> },
+        { path: "/MessageBoard",
+            label: "Message Board",
+            component:
+                <MessageBoard username={username} messagesReceived={messagesReceived}/> },
         { path: "/profile", label: "Profile", component: <Profile/>,
             dropdown: true,
             dropdownLinks: [

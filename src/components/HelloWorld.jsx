@@ -8,7 +8,7 @@ import tokenManager from "../apis/TokenManager.jsx";
 import mapScoreService from "../Services/MapScoreService.js";
 import {useNavigate} from "react-router-dom";
 
-function HelloWorld({personName, isLoggedIn}){
+function HelloWorld(props){
 
     const [counter, setCounter] = useState(0);
     const [width, setWidth] = useState(670);
@@ -51,7 +51,7 @@ function HelloWorld({personName, isLoggedIn}){
             catch (error){
                 console.error('failed to save score', error.response.data);
             }
-
+            props.onMessageSend({'text': ` reached the end line in ${elapsedTime} seconds! On Map 1`});
         }
 
         alert(`Character reached the end line in ${elapsedTime} seconds!`);
@@ -59,10 +59,6 @@ function HelloWorld({personName, isLoggedIn}){
 
     return (
         <div>
-            <div>
-                <p>Hello { personName}!</p>
-                <button type="button" onClick={incrementCounter}>Current counter: {counter}</button>
-            </div>
             <div id="pane" className={styles.pane}>
                 <Character />
                 <EndLine onCollision={handleCollision}/>
