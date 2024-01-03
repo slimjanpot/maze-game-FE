@@ -27,6 +27,7 @@ function App() {
     const [stompClient, setStompClient] = useState(null);
     const [username, setUsername] = useState();
     const [messagesReceived, setMessagesReceived] = useState([]);
+    //const navigate = useNavigate();
 
     const handleLogin = (username, password) => {
         return AuthAPI.login(username, password)
@@ -39,6 +40,14 @@ function App() {
         setClaims(null);
         return <Login/>;
     }
+    useEffect(() => {
+        if(claims != null){
+        console.log(claims.exp)
+        console.log('im here')
+        if(claims.exp < (Date.now()/1000)){
+            handleLogout();
+        }}
+    }, [claims]);
     const setupStompClient = (username) => {
         const newStompClient = new Client({
             brokerURL: 'ws://localhost:8080/ws',

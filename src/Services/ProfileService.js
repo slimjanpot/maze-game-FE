@@ -3,10 +3,6 @@ import TokenManager from "../apis/TokenManager.jsx";
 
 const hostname = 'http://localhost:8080'
 
-function getProfile(userId) {
-    return axios.get(`${hostname}/user/${userId}`)
-        .then(response => response.data)
-}
 
 function sendRegister(userData){
     return axios.post(`${hostname}/user`, userData)
@@ -42,9 +38,24 @@ function deleteUser(userId) {
         });
 }
 
+function updateUser(userId, userData) {
+    const accessToken = TokenManager.getAccessToken();
+
+    const headers = accessToken
+        ? { Authorization: `Bearer ${accessToken}` }
+        : {};
+
+    return axios.post(`${hostname}/user/update/${userId}`, userData, { headers })
+        .then(response => response.data)
+        .catch(error => {
+            console.error("Error Updating user:", error);
+            throw error;
+        });
+}
+
 export default {
-    getProfile,
     sendRegister,
     getUsers,
     deleteUser,
+    updateUser
 }

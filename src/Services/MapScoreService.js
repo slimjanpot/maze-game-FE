@@ -18,6 +18,22 @@ function sendMapScore(mapData){
         });
 }
 
+function deleteUserfromMapScore(mapscoreuserId) {
+    const accessToken = TokenManager.getAccessToken();
+
+    const headers = accessToken
+        ? { Authorization: `Bearer ${accessToken}` }
+        : {};
+
+    return axios.delete(`${hostname}/map/${mapscoreuserId}`, { headers })
+        .then(response => response.data)
+        .catch(error => {
+            console.error("Error deleting users MapScores:", error);
+            throw error;
+        });
+}
+
 export default {
-    sendMapScore
+    sendMapScore,
+    deleteUserfromMapScore
 }

@@ -1,6 +1,7 @@
 import './Login.css';
 import React, { useState } from 'react';
 import {Link, useNavigate} from 'react-router-dom';
+import TokenManager from "../apis/TokenManager.jsx";
 
 function Login(props) {
     const [username, setUsername] = useState('');
@@ -16,9 +17,14 @@ function Login(props) {
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        props.onLogin(username, password).then(props.onUsernameInformed(username)).then(() => navigate('/profile'))
+        props.onLogin(username, password).then(props.onUsernameInformed(username)).then(onloggingIn)
 
     };
+    const onloggingIn = () => {
+        if(TokenManager.getAccessToken()){
+            navigate('/profile')
+        }
+    }
 
     return (
         <div>

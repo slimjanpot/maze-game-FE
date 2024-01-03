@@ -1,14 +1,14 @@
 import React, {useEffect, useState} from "react"
 import styles from './NavBar.module.css'
-import {NavLink} from "react-router-dom";
+import {NavLink, useNavigate} from "react-router-dom";
 import tokenManager from "../apis/TokenManager.jsx";
-import TokenManager from "../apis/TokenManager.jsx";
 
 function NavBar({navigations}) {
 
     const [hoveredItem, setHoveredItem] = useState(null);
     const [isLoggedIn, setIsloggedIn] = useState(false);
     const [filteredNavigations, setFilteredNavigations] = useState([]);
+    const navigate = useNavigate();
     const handleMouseEnter = (navi) => {
         setHoveredItem(navi.path);
     };
@@ -22,7 +22,7 @@ function NavBar({navigations}) {
         if (userToken && tokenManager.getClaims().roles.includes("NORMAL"))
         {
             setIsloggedIn(true)
-            console.log("logged in");
+            console.log("logged in 1");
             setFilteredNavigations(navigations.filter(
                 (nav) =>
                 nav.label !== "Login" &&
@@ -31,7 +31,7 @@ function NavBar({navigations}) {
 
         }else if(userToken && tokenManager.getClaims().roles.includes("ADMIN")){
             setIsloggedIn(true)
-            console.log("logged in");
+            console.log("logged in 2");
             setFilteredNavigations(navigations.filter(
                 (nav) =>
                     nav.label !== "Login"
@@ -40,10 +40,11 @@ function NavBar({navigations}) {
         else
         {
             setIsloggedIn(false)
-            console.log("not logged in");
+            console.log("logged out");
             setFilteredNavigations(navigations.filter(
                 (nav) => nav.label === "Login"
             ));
+            navigate('/')
         }
     }, [navigations, isLoggedIn]);
 

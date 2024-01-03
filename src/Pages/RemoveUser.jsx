@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ProfileService from "../Services/ProfileService.js";
+import MapScoreService from "../Services/MapScoreService.js";
+import mapScoreService from "../Services/MapScoreService.js";
 
 const RemoveUser = () => {
     const [users, setUsers] = useState([]);
@@ -12,6 +14,8 @@ const RemoveUser = () => {
     }, []);
 
     const handleDeleteUser = (userId) => {
+        mapScoreService.deleteUserfromMapScore(userId)
+            .catch((error) => console.error("Error deleting user map score: ", error));
         ProfileService.deleteUser(userId)
             .then(() => {
                 setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
