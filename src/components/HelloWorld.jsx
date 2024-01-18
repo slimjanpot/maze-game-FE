@@ -13,25 +13,29 @@ function HelloWorld(props){
     const [width, setWidth] = useState(670);
     const [height, setHeight] = useState(670);
     const [startTime, setStartTime] = useState(null);
-    const [paused, setPaused] = useState(false);
+    const [paused, setPaused] = useState(true);
     const [timeElapsed, setTimeElapsed] = useState(0);
     const navigate = useNavigate();
+    const [mapid, setMapid] = useState(1)
 
     useEffect(() => {
-        setStartTime(new Date().getTime());
-        const interval = setInterval(() => {
+        const handleInterval = () => {//this is to handle the live update of the time displayed
             if (!paused) {
                 const currentTime = new Date().getTime();
-                setTimeElapsed((prevTimeElapsed) => prevTimeElapsed + (currentTime - startTime) / 1000);
-                setStartTime(currentTime);
+                setTimeElapsed((prevTimeElapsed) => prevTimeElapsed + (currentTime - startTime) / 1000);//calculates the time change
+                setStartTime(currentTime);//sets a new start time
             }
-        }, 1000);
+        };
+
+        setStartTime(new Date().getTime());
+        const interval = setInterval(handleInterval, 1000);//this is an important one that keeps calling the interval
 
         const paneElement = document.getElementById("pane");
         if (paneElement) {
             paneElement.style.width = `${width}px`;
             paneElement.style.height = `${height}px`;
-        }
+        }//sets the pane values
+
         return () => clearInterval(interval);
     }, [width, height, startTime, paused]);
 
@@ -41,36 +45,32 @@ function HelloWorld(props){
         }
     };
 
-    const handlePause = () => {
-        setPaused(true);
-    };
+    const handlePause = () => setPaused(true);
+    const handlePlay = () => setPaused(false);
 
-    const handlePlay = () => {
-        setPaused(false);
-    };
     const handleCollision = () => {
         const elapsedTime = timeElapsed;
-        if (!TokenManager.getAccessToken()) {//check if logged in
+        if (!TokenManager.getAccessToken()) {//checks if logged in
             alert("User must be logged in to reach the end line.");
             navigate("/");
         } else {
-            const map = {//makes the data for saving
-                map: 2,
+            const map = {//sets the map that will be saved
+                map: mapid,
                 time: elapsedTime,
                 result: elapsedTime > 8 ? 0 : 1,
                 userid: TokenManager.getClaims().userId,
             };
-            console.log(map);
             try {
-                const response = mapScoreService.sendMapScore(map);//saves the data
-                console.log("map saved", response);
+                const response = mapScoreService.sendMapScore(map);
             } catch (error) {
                 console.error("failed to save score", error.response.data);
             }
+            console.log("I am posting now");
             props.onMessageSend({
-                text: ` reached the end line in ${elapsedTime} seconds! On Map 2`,//adds info to the messageboard
+                text: ` reached the end line in ${elapsedTime.toFixed(2)} seconds! On Map 1`,
+
             });
-            alert(`Character reached the end line in ${elapsedTime} seconds!`);
+            alert(`Character reached the end line in ${elapsedTime.toFixed(2)} seconds!`);
         }
     };
 

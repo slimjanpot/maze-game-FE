@@ -15,12 +15,12 @@ const RemoveUser = () => {
 
     const handleDeleteUser = (userId) => {
         mapScoreService.deleteUserfromMapScore(userId)
-            .catch((error) => console.error("Error deleting user map score: ", error));
-        ProfileService.deleteUser(userId)
+            .catch((error) => console.error("Error deleting user map score: ", error))
+        .then(ProfileService.deleteUser(userId)
             .then(() => {
                 setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
             })
-            .catch((error) => console.error('Error deleting user:', error));
+            .catch((error) => console.error('Error deleting user:', error)));
     };
 
     const handleSearch = (e) => {

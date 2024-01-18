@@ -12,46 +12,50 @@ function Register() {
         age: '',
         location: '',
     });
-    const [errorLoadingTodoItems, setErrorLoadingTodoItems] = useState(false)
     const [registrationSuccess, setRegistrationSuccess] = useState(false);
     const navigate = useNavigate();
+    const [emailcheck, setEmailcheck] = useState(false);
+    const [emailmessage, setEmailmessage] = useState('')
     const handleChange = (e) => {
         const { name, value } = e.target;
+
+        if (name === 'username' && value.length > 10) {
+            return;
+        }
+        if (name === 'email' && !value.includes('@')) {
+
+            setEmailcheck(false);
+            setEmailmessage("email must have @");
+        }
+        else{
+            setEmailcheck(true);
+            setEmailmessage("");
+        }
+
         setFormData({ ...formData, [name]: value });
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
-        try {
-            const response = await profileService.sendRegister(formData);
-            console.log('User registered successfully:', response);
-            setRegistrationSuccess(true);
-            //history.push('/Login')
-
-        } catch (error) {
-            console.error('Registration failed:', error.response.data);
-            const errors = error.response.data.errors
-            if (errors.find(error => error.error === error.message)) {
-                setErrorLoadingTodoItems(true)
+        if(emailcheck){
+            try {
+                const response = await profileService.sendRegister(formData);
+                console.log('User registered successfully:', response);
+                setRegistrationSuccess(true);
+                navigate('/');
+            } catch (error) {
+                console.error('Registration failed:', error.response.data);
             }
         }
-    };
-    useEffect(() => {
-        if (registrationSuccess) {
-            console.log('Redirecting to login page...');
+        else{
+            alert('email must have @');
         }
-    }, [registrationSuccess]);
-
-    if (registrationSuccess) {
-        navigate('/Login');
-    }
+    };
 
     return (
         <div>
             <h2>Register</h2>
             <form onSubmit={handleSubmit}>
-                <p className={'error-message' + (errorLoadingTodoItems ? ' show' : '')}>Do not save duplicate todos</p>
                 <label>
                     Name:
                     <input
@@ -71,6 +75,7 @@ function Register() {
                         name="username"
                         value={formData.username}
                         onChange={handleChange}
+                        maxLength={10}
                         required
                     />
                 </label>
@@ -87,20 +92,23 @@ function Register() {
                     />
                 </label>
                 <br />
+                Bio (max 100 characters):
 
                 <label>
-                    Bio:
                     <textarea
                         name="bio"
                         value={formData.bio}
                         onChange={handleChange}
+                        maxLength={100}
                         required
                     />
                 </label>
+                <small>Write a brief description about yourself.</small>
                 <br />
 
                 <label>
                     Email:
+
                     <input
                         type="email"
                         name="email"
@@ -108,6 +116,7 @@ function Register() {
                         onChange={handleChange}
                         required
                     />
+                    {emailmessage}
                 </label>
                 <br />
 

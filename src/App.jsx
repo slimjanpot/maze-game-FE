@@ -20,6 +20,7 @@ import Map2 from "./components/Map2.jsx";
 import { Client } from '@stomp/stompjs';
 import { v4 as uuidv4 } from 'uuid';
 import MessageBoard from "./Pages/MessageBoard.jsx";
+import GamePage from "./Pages/GamePage.jsx";
 
 
 function App() {
@@ -42,8 +43,6 @@ function App() {
     }
     useEffect(() => {
         if(claims != null){
-        console.log(claims.exp)
-        console.log('im here')
         if(claims.exp < (Date.now()/1000)){
             handleLogout();
         }}
@@ -97,14 +96,12 @@ function App() {
 
     const navigations = [
         { path: "/", label: "Login", component: <Login onLogin={handleLogin} onUsernameInformed={onUsernameInformed}/> },
-        { path: "/hello-world",
-            label: "Map 1",
+
+        { path: "/GamePage.jsx",
+            label: "Games",
             component:
-                <HelloWorld onMessageSend={sendMessage}/> },
-        { path: "/Map2",
-            label: "Map 2",
-            component:
-                <Map2 onMessageSend={sendMessage}/> },
+                <GamePage /> },
+
         { path: "/MessageBoard",
             label: "Message Board",
             component:
@@ -136,6 +133,14 @@ function App() {
                     path: "/UserDetails",
                     label: "",
                     component: <UserDetails/>
+                },
+                { path: "/hello-world",
+                    label: "",
+                    component: <HelloWorld onMessageSend={sendMessage}/>
+                },
+                { path: "/Map2",
+                    label: "",
+                    component: <Map2 onMessageSend={sendMessage}/>
                 },
             ],
         },

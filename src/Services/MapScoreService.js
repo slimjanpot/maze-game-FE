@@ -18,6 +18,21 @@ function sendMapScore(mapData){
         });
 }
 
+function getScores(mapscoreuserId) {
+    const accessToken = TokenManager.getAccessToken();
+
+    const headers = accessToken
+        ? { Authorization: `Bearer ${accessToken}` }
+        : {};
+
+    return axios.get(`${hostname}/map/${mapscoreuserId}`, { headers })
+        .then(response => response.data)
+        .catch(error => {
+            console.error("Error fetching retrieving all scores:", error);
+            throw error;
+        });
+}
+
 function deleteUserfromMapScore(mapscoreuserId) {
     const accessToken = TokenManager.getAccessToken();
 
@@ -35,5 +50,6 @@ function deleteUserfromMapScore(mapscoreuserId) {
 
 export default {
     sendMapScore,
-    deleteUserfromMapScore
+    deleteUserfromMapScore,
+    getScores
 }
